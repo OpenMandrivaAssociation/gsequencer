@@ -1,21 +1,21 @@
 # Tests are useful only while updating the package
 %bcond_with	check
 
-%define		major		9
-%define		libname		%mklibname ags
-%define		oldlibname	%mklibname ags 8
-%define		devname	%mklibname -d ags
+%define	major		9
+%define	libname		%mklibname ags
+%define	oldlibname	%mklibname ags 8
+%define	devname	%mklibname -d ags
 
 Summary:	 Audio processing engine
 Name:	gsequencer
-Version: 9.4.8
+Version: 9.5.0
 Release:	1
 License:	GPL-3.0-or-later and AGPL-3.0-or-later
 Group:	Sound
 Url:	 https://nongnu.org/gsequencer
 Source0:	 https://github.com/gsequencer/gsequencer/archive/refs/tags/%{version}/%{name}-%{version}.tar.gz
-Patch0:		gsequencer-3.8.10-drop-unknown-Werror-flags.patch
-Patch1:		gsequencer-9.4.8-fix-FSF-address.patch
+Patch0:	gsequencer-3.8.10-drop-unknown-Werror-flags.patch
+Patch1:	gsequencer-9.4.8-fix-FSF-address.patch
 BuildRequires:		autoconf
 BuildRequires:		automake
 BuildRequires:		chrpath
@@ -25,16 +25,14 @@ BuildRequires:		gettext-devel
 BuildRequires:		gstreamer1.0-plugins-base
 BuildRequires:		gstreamer1.0-plugins-good
 BuildRequires:		gtk-doc
-#BuildRequires:		libtool
 BuildRequires:		libtool-base
 BuildRequires:		make
 BuildRequires:		python
 BuildRequires:		slibtool
 BuildRequires:		xsltproc
 %if %{with check}
-# Missing
-#BuildRequires:		cunit
 BuildRequires:		x11-server-xvfb
+BuildRequires:		pkgconfig(cunit)
 %endif
 BuildRequires:		ladspa-devel
 BuildRequires:		pkgconfig(alsa) >= 1.0.25
@@ -43,7 +41,7 @@ BuildRequires:		pkgconfig(dssi)
 BuildRequires:		pkgconfig(fftw3)
 BuildRequires:		pkgconfig(glib-2.0) >= 2.68.0
 BuildRequires:		pkgconfig(gobject-introspection-1.0)
-BuildRequires:		pkgconfig(gstreamer-1.0)
+BuildRequires:		pkgconfig(gstreamer-1.0) >= 1.6.0
 BuildRequires:		pkgconfig(gstreamer-app-1.0)
 BuildRequires:		pkgconfig(gstreamer-video-1.0)
 BuildRequires:		pkgconfig(gstreamer-audio-1.0)
@@ -56,7 +54,7 @@ BuildRequires:		pkgconfig(libpulse)
 BuildRequires:		pkgconfig(libsoup-3.0)
 BuildRequires:		pkgconfig(libxml-2.0) >= 2.8.0
 BuildRequires:		pkgconfig(lv2)
-BuildRequires:		pkgconfig(poppler-glib)
+BuildRequires:		pkgconfig(poppler-glib) >= 0.71.0
 BuildRequires:		pkgconfig(samplerate)
 BuildRequires:		pkgconfig(sndfile)
 BuildRequires:		pkgconfig(uuid) >= 1.0.1
@@ -160,19 +158,15 @@ Advanced Gtk+ Sequencer library development documentation.
 
 
 %build
-%if 0
-# Slibtool won't work with gsequencer 9.4.x
-ln -sf %{_bindir}/libtoolize slibtoolize
-export PATH=$PWD:$PATH
-export LIBTOOLIZE=%{_bindir}/libtoolize
-export LIBTOOL=%{_bindir}/libtool
-%endif
-
 autoreconf -vfi
 export CXXFLAGS="%{optflags} -fPIE"
 export LDFLAGS="%{ldflags} -pie"
 export CPPFLAGS='-DAGS_CSS_FILENAME=\"/usr/share/gsequencer/styles/ags.css\" -DAGS_ANIMATION_FILENAME=\"/usr/share/gsequencer/images/gsequencer-800x450.png\" -DAGS_LOGO_FILENAME=\"/usr/share/gsequencer/images/ags.png\" -DAGS_LICENSE_FILENAME=\"/usr/share/licenses/gsequencer/COPYING\" -DAGS_ONLINE_HELP_START_FILENAME=\"file:///usr/share/doc/gsequencer/html/index.html\"'
-# Enabling vst3 support makes the build fail
+# As 9.5.0 enabling vst3 support makes the build fail: pluginterfaces/base/conststringtable.h not found
+# The two exports below make the build proceed more,
+# but then it fails with a slibtool error: "flow error: unexpected condition or other"
+#export LIBAGS_VST3_CXXFLAGS="-I%%{_datadir}/vst3sdk"
+#export LIBAGS_VST3_RELEASE_TYPE="-DRELEASE"
 %configure HTMLHELP_XSL="/usr/share/sgml/docbook/xsl-stylesheets-1.79.2/htmlhelp/htmlhelp.xsl" \
 						--disable-upstream-gtk-doc \
 						--enable-introspection \
